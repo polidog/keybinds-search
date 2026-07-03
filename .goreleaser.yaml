@@ -1,0 +1,54 @@
+version: 2
+
+project_name: kb
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: kb
+    binary: kb
+    main: ./cmd/kb
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: polidog
+    name: keybinds-search
+
+# Homebrew 配布を有効にする場合:
+#   1. polidog/homebrew-tap リポジトリを作成
+#   2. repo スコープ付き PAT を HOMEBREW_TAP_TOKEN として Actions secrets に登録
+#   3. release.yml の env に HOMEBREW_TAP_TOKEN を追加して以下を有効化
+# homebrew_casks:
+#   - name: kb
+#     repository:
+#       owner: polidog
+#       name: homebrew-tap
+#       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+#     homepage: https://github.com/polidog/keybinds-search
+#     description: "Unified keybinding search for herdr, LazyVim and more"
+#     binaries:
+#       - kb

@@ -17,6 +17,13 @@ import (
 	"github.com/polidog/keybinds-search/internal/menu"
 )
 
+// set via -ldflags by GoReleaser
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
+
 const usage = `kb — unified keybinding search for herdr + LazyVim
 
 Usage:
@@ -86,6 +93,8 @@ func main() {
 		if err := menu.RunFzf(); err != nil {
 			fatal(err)
 		}
+	case "version", "-v", "--version":
+		fmt.Printf("kb %s (commit %s, built %s)\n", version, commit, date)
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:
