@@ -55,6 +55,51 @@ bindd = SUPER SHIFT, K, Keybinds search, exec, kb menu
 walker の一覧には「🤖 AI に質問する…」「🕘 AI 質問の履歴」の項目があり、
 質問すると回答がターミナルウィンドウで開く。履歴は API を呼ばず即表示される。
 
+### Raycast 連携(macOS)
+
+Raycast の Script Command として登録すると、Raycast からキーバインド検索と
+AI 質問ができる。以下を `~/raycast-scripts/` などに保存して実行権限を付け、
+Raycast の Extensions → Script Commands でそのディレクトリを追加する。
+
+**キーバインド検索**(`kb-search.sh`):
+
+```bash
+#!/bin/bash
+# @raycast.schemaVersion 1
+# @raycast.title Search Keybinds
+# @raycast.mode fullOutput
+# @raycast.icon ⌨️
+# @raycast.packageName kb
+# @raycast.argument1 { "type": "text", "placeholder": "キーワード(省略で全件)", "optional": true }
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
+if [ -n "${1:-}" ]; then
+  kb list | grep -i -- "$1" || echo "該当なし: $1"
+else
+  kb list
+fi
+```
+
+**AI に質問**(`kb-ask.sh`):
+
+```bash
+#!/bin/bash
+# @raycast.schemaVersion 1
+# @raycast.title Ask Keybinds AI
+# @raycast.mode fullOutput
+# @raycast.icon 🤖
+# @raycast.packageName kb
+# @raycast.argument1 { "type": "text", "placeholder": "例: ペインを左に移動したい" }
+export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
+kb ask "$1"
+```
+
+補足:
+
+- Raycast は PATH をほぼ引き継がないので、スクリプト内で `kb` の場所を PATH に足すこと
+- AI バックエンドの API キーは Raycast 環境に渡らないため、`launchctl setenv GEMINI_API_KEY ...`
+  で設定するか、スクリプト内で `export GEMINI_API_KEY=...` する
+- 過去の質問は `kb history` を同じ要領で Script Command 化すれば見られる
+
 ## AI バックエンド
 
 最初にマッチしたものが使われる:
