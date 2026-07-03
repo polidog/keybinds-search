@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# kb plugin example: Hyprland keybindings via `hyprctl binds -j`.
+# Install: cp examples/plugins/hyprland ~/.config/kb/plugins/ && chmod +x ~/.config/kb/plugins/hyprland
+set -euo pipefail
+
+case "${1:-extract}" in
+  watch)
+    # Changes under ~/.config/hypr invalidate kb's cache
+    echo "$HOME/.config/hypr"
+    ;;
+  extract)
+    command -v hyprctl >/dev/null || { echo "[]"; exit 0; }
+    hyprctl binds -j | jq '[.[] | {
+      source: "hyprland",
+      context: "global",
+      keys: [([
+        (if (.modmask / 64 | floor) % 2 == 1 then "SUPER" else empty end),
+        (if (.modmask / 4  | floor) % 2 == 1 then "CTRL"  else empty end),
+        (if (.modmask / 8  | floor) % 2 == 1 then "ALT"   else empty end),
+        (if (.modmask % 2) == 1 then "SHIFT" else empty end),
+        .key
+      ] | join("+"))],
+      action: (.dispatcher + " " + .arg),
+      desc: (if .description != "" then .description else (.dispatcher + " " + .arg) end),
+      origin: "hyprctl binds"
+    }]'
+    ;;
+  *)
+    echo "usage: $0 [extract|watch]" >&2
+    exit 2
+    ;;
+esac
