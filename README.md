@@ -24,7 +24,12 @@ install -m 755 kb ~/.local/bin/
 
 - 必須: なし(herdr / Neovim は入っている分だけ抽出される)
 - ターミナル検索: `fzf`
-- GUI ポップアップ: `walker` + `xdg-terminal-exec`(Omarchy なら標準搭載)
+- GUI ポップアップ(`kb menu`):
+  - Linux: `walker` + `xdg-terminal-exec`(Omarchy なら標準搭載)
+  - macOS: `choose`(`brew install choose-gui`)があればポップアップ、
+    無ければ Terminal.app で fzf が開く。質問入力はネイティブダイアログ
+  - どの環境でも `KB_PICKER` 環境変数で dmenu 互換コマンドに差し替え可
+    (例: `KB_PICKER="rofi -dmenu"`)。ターミナルアプリは `KB_TERMINAL_APP`
 - AI 質問: 下記バックエンドのいずれか
 
 ## 使い方

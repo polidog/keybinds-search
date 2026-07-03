@@ -86,7 +86,7 @@ func main() {
 			fatal(err)
 		}
 	case "menu":
-		if err := menu.RunWalker(); err != nil {
+		if err := menu.Run(); err != nil {
 			fatal(err)
 		}
 	case "fzf":
